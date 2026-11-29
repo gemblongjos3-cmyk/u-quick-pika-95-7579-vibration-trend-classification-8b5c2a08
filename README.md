@@ -29,3 +29,4 @@ Reads one JSON line `{"timestamps": [...], "values": [...]}` per `.in` file and 
 - Public dev examples (real checker): **100/100** (8/8).
 - Synthetic suite (40 cases/seed, irregular sampling, floor runs, glitches, heavy tails): seed 7 **40/40**, seed 11 **38/40**. A CUSUM baseline scored 23/40 and 27/40 on the same suites.
 - Timing at 30,000 readings (max case size): 0.40–0.55 s/case, under the 1.2 s cap.
+- Revision notes: the deglitcher keeps a reading when either immediate neighbour is itself far from the baseline (a brief 2–3 reading spike is a run, not a glitch); rule C falls back to all active readings if deglitching leaves fewer than 15.

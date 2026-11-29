@@ -141,7 +141,10 @@ def deglitch_mask(t, y):
 
     A reading is a glitch when it deviates from the median of its up to
     3 neighbours on each side by > 0.4 (2.5x) while those neighbours
-    agree with that median within 0.15. Multi-reading transients and
+    agree with that median within 0.15 -- and only when it is isolated:
+    if either immediate neighbour is itself far from the baseline
+    median, the reading belongs to a run (a brief 2-3 reading spike),
+    not a lone glitch, and is kept. Multi-reading transients and
     genuine steps survive because their neighbours deviate too.
     """
     n = len(y)
@@ -632,9 +635,13 @@ def rule_c_insufficient(at, av, keep, y_all):
     minus the midpoint between the last pre-departure active timestamp
     and the first elevated tail timestamp is < 7 days."""
     na = len(at)
-    # clean (de-glitched) active series, in linear space
+    # clean (de-glitched) active series, in linear space. If
+    # deglitching removed so much that fewer than 15 readings remain,
+    # use all active readings instead (same fallback as classify).
     ct = [at[i] for i in range(na) if keep[i]]
     cv = [av[i] for i in range(na) if keep[i]]
+    if len(ct) < 15:
+        ct, cv = list(at), list(av)
     m = len(ct)
     if m < 8:
         return False
